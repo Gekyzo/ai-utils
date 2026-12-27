@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use crate::color;
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Value {
     Null,
@@ -8,12 +10,14 @@ pub enum Value {
     String(String),
     List(Vec<Value>),
     Map(BTreeMap<String, Value>),
+    OrderedMap(Vec<(String, Value)>),
 }
 
 impl Value {
     pub fn get(&self, key: &str) -> Option<&Value> {
         match self {
             Value::Map(map) => map.get(key),
+            Value::OrderedMap(items) => items.iter().find(|(k, _)| k == key).map(|(_, v)| v),
             _ => None,
         }
     }
@@ -76,6 +80,14 @@ pub fn json(value: &Value) -> String {
                 .collect::<Vec<_>>()
                 .join(",")
         ),
+        Value::OrderedMap(items) => format!(
+            "{{{}}}",
+            items
+                .iter()
+                .map(|(k, v)| format!("{}:{}", quoted(k), json(v)))
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
     }
 }
 
@@ -100,31 +112,17 @@ fn yaml_scalar(s: &str) -> String {
     }
 }
 
-fn yaml_lines(value: &Value, depth: usize, out: &mut String) {
+fn yaml_lines(value: &Value, depth: usize, out: &mut String, colored: bool, entry: bool) {
     let indent = "  ".repeat(depth);
     match value {
-        Value::Map(items) => {
-            for (key, item) in items {
-                out.push_str(&indent);
-                out.push_str(&yaml_scalar(key));
-                out.push(':');
-                match item {
-                    Value::Map(m) if !m.is_empty() => {
-                        out.push('\n');
-                        yaml_lines(item, depth + 1, out);
-                    }
-                    Value::List(l) if !l.is_empty() => {
-                        out.push('\n');
-                        yaml_lines(item, depth + 1, out);
-                    }
-                    _ => {
-                        out.push(' ');
-                        out.push_str(&yaml_inline(item));
-                        out.push('\n');
-                    }
-                }
-            }
-        }
+        Value::Map(items) => yaml_map_lines(items.iter(), depth, out, colored, entry),
+        Value::OrderedMap(items) => yaml_map_lines(
+            items.iter().map(|(k, v)| (k, v)),
+            depth,
+            out,
+            colored,
+            entry,
+        ),
         Value::List(items) => {
             for item in items {
                 out.push_str(&indent);
@@ -132,11 +130,15 @@ fn yaml_lines(value: &Value, depth: usize, out: &mut String) {
                 match item {
                     Value::Map(m) if !m.is_empty() => {
                         out.push('\n');
-                        yaml_lines(item, depth + 1, out);
+                        yaml_lines(item, depth + 1, out, colored, entry);
+                    }
+                    Value::OrderedMap(m) if !m.is_empty() => {
+                        out.push('\n');
+                        yaml_lines(item, depth + 1, out, colored, entry);
                     }
                     Value::List(l) if !l.is_empty() => {
                         out.push('\n');
-                        yaml_lines(item, depth + 1, out);
+                        yaml_lines(item, depth + 1, out, colored, false);
                     }
                     _ => {
                         out.push(' ');
@@ -153,6 +155,50 @@ fn yaml_lines(value: &Value, depth: usize, out: &mut String) {
         }
     }
 }
+
+fn yaml_map_lines<'a>(
+    items: impl Iterator<Item = (&'a String, &'a Value)>,
+    depth: usize,
+    out: &mut String,
+    colored: bool,
+    entry: bool,
+) {
+    let indent = "  ".repeat(depth);
+    for (key, item) in items {
+        out.push_str(&indent);
+        out.push_str(&yaml_scalar(key));
+        out.push(':');
+        match item {
+            Value::Map(m) if !m.is_empty() => {
+                out.push('\n');
+                yaml_lines(item, depth + 1, out, colored, false);
+            }
+            Value::OrderedMap(m) if !m.is_empty() => {
+                out.push('\n');
+                yaml_lines(item, depth + 1, out, colored, false);
+            }
+            Value::List(l) if !l.is_empty() => {
+                out.push('\n');
+                yaml_lines(item, depth + 1, out, colored, key == "entries");
+            }
+            _ => {
+                out.push(' ');
+                let scalar = yaml_inline(item);
+                if depth == 0
+                    && key == "complete"
+                    && let Value::Bool(v) = item
+                {
+                    out.push_str(&color::complete(*v, colored));
+                } else if entry && key == "kind" {
+                    out.push_str(&color::kind(&scalar, colored));
+                } else {
+                    out.push_str(&scalar);
+                }
+                out.push('\n');
+            }
+        }
+    }
+}
 fn yaml_inline(value: &Value) -> String {
     match value {
         Value::Null => "null".into(),
@@ -161,12 +207,16 @@ fn yaml_inline(value: &Value) -> String {
         Value::String(v) => yaml_scalar(v),
         Value::List(v) if v.is_empty() => "[]".into(),
         Value::Map(v) if v.is_empty() => "{}".into(),
+        Value::OrderedMap(v) if v.is_empty() => "{}".into(),
         _ => unreachable!(),
     }
 }
 pub fn yaml(value: &Value) -> String {
+    yaml_with_color(value, false)
+}
+pub fn yaml_with_color(value: &Value, colored: bool) -> String {
     let mut out = String::new();
-    yaml_lines(value, 0, &mut out);
+    yaml_lines(value, 0, &mut out, colored, false);
     out
 }
 

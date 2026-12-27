@@ -1,3 +1,4 @@
+mod color;
 pub mod value;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,6 +20,7 @@ pub struct Entry {
     pub path: String,
     pub kind: &'static str,
     pub target: Option<String>,
+    pub description: Option<String>,
 }
 #[derive(Clone, Debug)]
 pub struct Git {
@@ -117,7 +119,7 @@ pub struct Report {
 impl Report {
     pub fn to_value(&self) -> Value {
         let mut common = BTreeMap::new();
-        common.insert("schema_version".into(), Value::Number(1));
+        common.insert("schema_version".into(), Value::Number(2));
         common.insert(
             "root".into(),
             string(self.root.to_string_lossy().to_string()),
@@ -210,23 +212,45 @@ impl Report {
                     self.entries
                         .iter()
                         .map(|e| {
-                            let mut m = BTreeMap::from([
+                            let mut fields = vec![
                                 ("name".into(), string(&e.name)),
                                 ("path".into(), string(&e.path)),
                                 ("kind".into(), string(e.kind)),
-                            ]);
-                            if let Some(target) = &e.target {
-                                m.insert("target".into(), string(target));
+                            ];
+                            if let Some(description) = &e.description {
+                                fields.push(("description".into(), string(description)));
                             }
-                            Value::Map(m)
+                            if let Some(target) = &e.target {
+                                fields.push(("target".into(), string(target)));
+                            }
+                            Value::OrderedMap(fields)
                         })
                         .collect(),
                 ),
             );
         }
-        Value::Map(common)
+        let mut ordered = Vec::new();
+        for key in [
+            "root",
+            "complete",
+            "truncated",
+            "warnings",
+            "schema_version",
+        ] {
+            ordered.push((key.into(), common.remove(key).unwrap()));
+        }
+        if let Some(entries) = common.remove("entries") {
+            ordered.extend(common);
+            ordered.push(("entries".into(), entries));
+        } else {
+            ordered.extend(common);
+        }
+        Value::OrderedMap(ordered)
     }
     pub fn text(&self) -> String {
+        self.text_with_kind_color(false)
+    }
+    pub fn text_with_kind_color(&self, color_kinds: bool) -> String {
         if let Some(p) = &self.project {
             let mut out = format!("Project: {}\n", self.root.display());
             for (name, value) in [
@@ -282,7 +306,12 @@ impl Report {
         } else {
             let mut out = String::new();
             for e in &self.entries {
-                out.push_str(&format!("{}\t{}\n", e.kind, e.path));
+                out.push_str(&format!("{}\t{}", color::kind(e.kind, color_kinds), e.path));
+                if let Some(description) = &e.description {
+                    out.push('\t');
+                    out.push_str(description);
+                }
+                out.push('\n');
             }
             for w in &self.warnings {
                 out.push_str(&format!("Warning {}: {}\n", w.code, w.message));
@@ -419,8 +448,20 @@ impl Scan {
                 path: name,
                 kind,
                 target,
+                description: None,
             });
         }
+        if !context {
+            self.descriptions();
+        }
+        self.report.entries.sort_by(|a, b| {
+            let rank = |kind| match kind {
+                "directory" => 0,
+                "file" => 2,
+                _ => 1,
+            };
+            (rank(a.kind), &a.name).cmp(&(rank(b.kind), &b.name))
+        });
         if context {
             self.project();
         }
@@ -428,6 +469,90 @@ impl Scan {
             .warnings
             .sort_by(|a, b| (&a.code, &a.path, &a.message).cmp(&(&b.code, &b.path, &b.message)));
         Ok(self.report)
+    }
+    fn descriptions(&mut self) {
+        if !self
+            .report
+            .entries
+            .iter()
+            .any(|entry| entry.name == ".auls.toml" && entry.kind == "file")
+        {
+            return;
+        }
+        const MAX_BYTES: u64 = 65_536;
+        let source = (|| {
+            let mut bytes = Vec::new();
+            fs::File::open(self.root.join(".auls.toml"))?
+                .take(MAX_BYTES + 1)
+                .read_to_end(&mut bytes)?;
+            Ok::<_, std::io::Error>(bytes)
+        })();
+        let bytes = match source {
+            Ok(bytes) if bytes.len() as u64 <= MAX_BYTES => bytes,
+            Ok(_) => {
+                self.warn(
+                    "invalid_descriptions",
+                    ".auls.toml exceeds the 64 KiB read limit",
+                    Some(".auls.toml".into()),
+                );
+                return;
+            }
+            Err(error) => {
+                self.warn(
+                    "unreadable_child",
+                    error.to_string(),
+                    Some(".auls.toml".into()),
+                );
+                return;
+            }
+        };
+        let Ok(source) = String::from_utf8(bytes) else {
+            self.warn(
+                "invalid_descriptions",
+                ".auls.toml is not UTF-8",
+                Some(".auls.toml".into()),
+            );
+            return;
+        };
+        let Ok(document) = source.parse::<toml::Table>() else {
+            self.warn(
+                "invalid_descriptions",
+                ".auls.toml is not valid TOML",
+                Some(".auls.toml".into()),
+            );
+            return;
+        };
+        let Some(descriptions) = document.get("descriptions").and_then(toml::Value::as_table)
+        else {
+            self.warn(
+                "invalid_descriptions",
+                ".auls.toml needs a [descriptions] table",
+                Some(".auls.toml".into()),
+            );
+            return;
+        };
+        for (name, value) in descriptions {
+            let Some(description) = value.as_str().map(str::trim).filter(|text| {
+                !text.is_empty()
+                    && text.chars().count() <= 240
+                    && !text.chars().any(char::is_control)
+            }) else {
+                self.warn(
+                    "invalid_descriptions",
+                    format!("description for {name:?} must be a single line of 1–240 characters"),
+                    Some(".auls.toml".into()),
+                );
+                continue;
+            };
+            if let Some(entry) = self
+                .report
+                .entries
+                .iter_mut()
+                .find(|entry| entry.name == *name)
+            {
+                entry.description = Some(description.into());
+            }
+        }
     }
     fn project(&mut self) {
         let mut p = Project::new();

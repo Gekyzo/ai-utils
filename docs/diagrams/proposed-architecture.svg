@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 625" role="img" aria-labelledby="title description">
+  <title id="title">Proposed agent-native system architecture</title>
+  <desc id="description">Coding agents connect through CLI, MCP, or JSON-RPC adapters to an agent-native system layer. That layer connects to filesystem and code intelligence, and to execution, context, and security services. Both use AST, LSP, local indexes, and operating system APIs across Linux, WSL, Windows, and macOS.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M 450 90 V 112"/>
+    <path d="M 450 182 V 204"/>
+    <path d="M 450 274 V 295 L 225 321"/>
+    <path d="M 450 274 V 295 L 675 321"/>
+    <path d="M 225 401 V 425 L 360 447"/>
+    <path d="M 675 401 V 425 L 540 447"/>
+    <path d="M 450 517 V 539"/>
+  </g>
+  <g fill="#f8fafc" stroke="#475569" stroke-width="2">
+    <rect x="240" y="20" width="420" height="70" rx="10"/>
+    <rect x="240" y="112" width="420" height="70" rx="10"/>
+    <rect x="45" y="321" width="360" height="80" rx="10"/>
+    <rect x="495" y="321" width="360" height="80" rx="10"/>
+    <rect x="240" y="447" width="420" height="70" rx="10"/>
+    <rect x="240" y="539" width="420" height="70" rx="10"/>
+  </g>
+  <rect x="240" y="204" width="420" height="70" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <g fill="#0f172a" font-family="Arial, Helvetica, sans-serif" font-size="19" text-anchor="middle">
+    <text x="450" y="62">Codex CLI / Claude Code / other agents</text>
+    <text x="450" y="154">CLI / MCP / JSON-RPC adapters</text>
+    <text x="450" y="246" font-weight="bold">Agent-native system layer</text>
+    <text x="225" y="355"><tspan x="225">Filesystem / code intelligence</tspan><tspan x="225" dy="25">/ process manager</tspan></text>
+    <text x="675" y="355"><tspan x="675">Execution engine / context manager</tspan><tspan x="675" dy="25">/ security policy</tspan></text>
+    <text x="450" y="489">AST / LSP / local index / OS APIs</text>
+    <text x="450" y="581">Linux / WSL / Windows / macOS</text>
+  </g>
+</svg>

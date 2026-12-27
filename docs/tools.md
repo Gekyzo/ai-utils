@@ -1,8 +1,8 @@
-# Proposed tools
+# Tool concepts
 
-Utility names use the `au` prefix followed by the existing command name. `auexec` covers structured shell execution.
+Utility names use the `au` prefix followed by the existing command name. `auexec` covers structured shell execution. Only `auls` is implemented; the other utilities are proposals. The [roadmap](roadmap.md) tracks status and priority.
 
-| Existing | Proposed | Purpose |
+| Existing | AU utility | Purpose |
 |---|---|---|
 | ls | auls | Context-aware directory listing |
 | cat | aucat | Structured selective reading |
@@ -20,28 +20,13 @@ Utility names use the `au` prefix followed by the existing command name. `auexec
 | make | aumake | Build diagnostics |
 | shell execution | auexec | Structured execution feedback |
 
-## Illustrative contracts
+## Implemented command
 
-`auls --context project` returns detected language, framework, build system, directories, entrypoints, configuration, generated files and Git state. Architecture labels should be evidence-based.
+`auls --context project` reports supported language, framework and build facts, conventional directories, entrypoints, configuration, generated directories, Git state and evidence. It leaves `project.architecture` as `null`. The exact CLI arguments, output fields and detector limits are in [auls.md](auls.md).
 
-The implemented CLI and its actual fields are documented in [auls.md](auls.md). The YAML below is an earlier illustrative output sketch. The CLI defaults to YAML and also supports JSON and text output.
+## Proposed contracts
 
-```yaml
-project:
-  language: Java 21
-  framework: Spring Boot
-  build: Maven
-directories:
-  src/main/java: application source
-  src/main/resources: configuration
-  src/test/java: automated tests
-entrypoints: [Application.java]
-configuration: [pom.xml, application.yml]
-generated: [target/]
-git:
-  branch: development
-  modified_files: 3
-```
+The following commands and outputs are design examples. They cannot be run from this repository.
 
 `aucat ClassificationService.java --outline` returns class annotations, dependencies and method signatures with source ranges, rather than an entire 600-line file.
 

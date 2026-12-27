@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+<title id="title">ANSI terminal foreground color palette</title>
+<desc id="desc">The eight standard and eight bright ANSI foreground colors, with names and SGR codes. Swatch appearance varies by terminal theme.</desc>
+<rect width="1200" height="900" fill="#101827"/>
+<text x="52" y="67" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="35" font-weight="700">ANSI terminal colors</text>
+<text x="53" y="99" fill="#aebbd0" font-family="DejaVu Sans, Arial, sans-serif" font-size="18">Foreground palette · SGR codes 30–37 and 90–97</text>
+<text x="53" y="140" fill="#d5deea" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Standard</text>
+<text x="618" y="140" fill="#d5deea" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright</text>
+<rect x="50" y="163" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="175" width="105" height="48" rx="8" fill="#000000" stroke="#8190a4"/>
+<text x="188" y="195" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Black</text>
+<text x="188" y="217" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 30</text>
+<rect x="615" y="163" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="175" width="105" height="48" rx="8" fill="#808080" stroke="#8190a4"/>
+<text x="753" y="195" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright black</text>
+<text x="753" y="217" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 90</text>
+<rect x="50" y="246" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="258" width="105" height="48" rx="8" fill="#800000" stroke="#8190a4"/>
+<text x="188" y="278" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Red</text>
+<text x="188" y="300" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 31</text>
+<rect x="615" y="246" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="258" width="105" height="48" rx="8" fill="#ff0000" stroke="#8190a4"/>
+<text x="753" y="278" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright red</text>
+<text x="753" y="300" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 91</text>
+<rect x="50" y="329" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="341" width="105" height="48" rx="8" fill="#008000" stroke="#8190a4"/>
+<text x="188" y="361" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Green</text>
+<text x="188" y="383" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 32</text>
+<rect x="615" y="329" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="341" width="105" height="48" rx="8" fill="#00ff00" stroke="#8190a4"/>
+<text x="753" y="361" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright green</text>
+<text x="753" y="383" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 92</text>
+<rect x="50" y="412" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="424" width="105" height="48" rx="8" fill="#808000" stroke="#8190a4"/>
+<text x="188" y="444" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Yellow</text>
+<text x="188" y="466" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 33</text>
+<rect x="615" y="412" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="424" width="105" height="48" rx="8" fill="#ffff00" stroke="#8190a4"/>
+<text x="753" y="444" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright yellow</text>
+<text x="753" y="466" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 93</text>
+<rect x="50" y="495" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="507" width="105" height="48" rx="8" fill="#000080" stroke="#8190a4"/>
+<text x="188" y="527" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Blue</text>
+<text x="188" y="549" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 34</text>
+<rect x="615" y="495" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="507" width="105" height="48" rx="8" fill="#0000ff" stroke="#8190a4"/>
+<text x="753" y="527" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright blue</text>
+<text x="753" y="549" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 94</text>
+<rect x="50" y="578" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="590" width="105" height="48" rx="8" fill="#800080" stroke="#8190a4"/>
+<text x="188" y="610" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Magenta</text>
+<text x="188" y="632" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 35</text>
+<rect x="615" y="578" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="590" width="105" height="48" rx="8" fill="#ff00ff" stroke="#8190a4"/>
+<text x="753" y="610" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright magenta</text>
+<text x="753" y="632" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 95</text>
+<rect x="50" y="661" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="673" width="105" height="48" rx="8" fill="#008080" stroke="#8190a4"/>
+<text x="188" y="693" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Cyan</text>
+<text x="188" y="715" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 36</text>
+<rect x="615" y="661" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="673" width="105" height="48" rx="8" fill="#00ffff" stroke="#8190a4"/>
+<text x="753" y="693" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright cyan</text>
+<text x="753" y="715" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 96</text>
+<rect x="50" y="744" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="63" y="756" width="105" height="48" rx="8" fill="#c0c0c0" stroke="#8190a4"/>
+<text x="188" y="776" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">White</text>
+<text x="188" y="798" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 37</text>
+<rect x="615" y="744" width="535" height="72" rx="12" fill="#1d2b3d" stroke="#344357"/>
+<rect x="628" y="756" width="105" height="48" rx="8" fill="#ffffff" stroke="#8190a4"/>
+<text x="753" y="776" fill="#f8fafc" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700">Bright white</text>
+<text x="753" y="798" fill="#b7c5d8" font-family="DejaVu Sans Mono, monospace" font-size="16">ANSI 97</text>
+<text x="53" y="862" fill="#aebbd0" font-family="DejaVu Sans, Arial, sans-serif" font-size="16">Representative swatches; your terminal theme may render these colors differently.</text>
+</svg>

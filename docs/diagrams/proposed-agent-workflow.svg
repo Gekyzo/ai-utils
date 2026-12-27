@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1170 295" role="img" aria-labelledby="title description">
+  <title id="title">Proposed coding agent workflow with an ACI layer</title>
+  <desc id="description">User instructions flow to an agent harness, then an LLM, an ACI layer, and the operating system. The ACI layer maps ls to implemented auls, cat to proposed aucat, and find to proposed aufind. Execution feedback returns from the operating system to the LLM.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <g fill="#f8fafc" stroke="#475569" stroke-width="2">
+    <rect x="20" y="80" width="155" height="72" rx="8"/>
+    <rect x="215" y="80" width="155" height="72" rx="8"/>
+    <rect x="410" y="80" width="120" height="72" rx="8"/>
+    <rect x="925" y="80" width="225" height="72" rx="8"/>
+  </g>
+  <rect x="570" y="30" width="310" height="170" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 590 71 H 860" stroke="#93c5fd" stroke-width="1.5"/>
+  <g fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M 175 116 H 215"/>
+    <path d="M 370 116 H 410"/>
+    <path d="M 530 116 H 570"/>
+    <path d="M 880 116 H 925"/>
+    <path d="M 1037.5 152 V 255 H 470 V 152"/>
+  </g>
+  <g fill="#0f172a" font-family="Arial, Helvetica, sans-serif" font-size="17" text-anchor="middle">
+    <text x="97.5" y="122">User instructions</text>
+    <text x="292.5" y="122">Agent harness</text>
+    <text x="470" y="122">LLM</text>
+    <text x="725" y="58" font-weight="bold">ACI layer</text>
+    <text x="725" y="101">ls → auls (implemented)</text>
+    <text x="725" y="132">cat → aucat (proposed)</text>
+    <text x="725" y="163">find → aufind (proposed)</text>
+    <text x="1037.5" y="122">Operating system</text>
+    <text x="753" y="242" font-size="15">Execution feedback</text>
+  </g>
+</svg>

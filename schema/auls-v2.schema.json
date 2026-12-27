@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "auls result version 2",
+  "type": "object",
+  "required": ["schema_version", "root", "complete", "truncated", "warnings"],
+  "properties": {
+    "schema_version": {"const": 2},
+    "root": {"type": "string"},
+    "complete": {"type": "boolean"},
+    "truncated": {"type": "boolean"},
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": {"type": "string"},
+          "message": {"type": "string"},
+          "path": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "kind"],
+        "properties": {
+          "name": {"type": "string"},
+          "path": {"type": "string"},
+          "kind": {"enum": ["file", "directory", "symlink", "other"]},
+          "target": {"type": "string"},
+          "description": {"type": "string", "minLength": 1, "maxLength": 240, "pattern": "^[^\\r\\n]*$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "project": {
+      "type": "object",
+      "required": ["language", "framework", "build", "architecture"],
+      "properties": {
+        "language": {"type": ["string", "null"]},
+        "framework": {"type": ["string", "null"]},
+        "build": {"type": ["string", "null"]},
+        "architecture": {"type": "null"}
+      },
+      "additionalProperties": false
+    },
+    "directories": {"$ref": "#/$defs/stringMap"},
+    "entrypoints": {"$ref": "#/$defs/paths"},
+    "configuration": {"$ref": "#/$defs/paths"},
+    "generated": {"$ref": "#/$defs/paths"},
+    "git": {
+      "type": "object",
+      "required": ["state", "branch", "modified_files", "untracked_files"],
+      "properties": {
+        "state": {"enum": ["available", "not_repository", "unavailable"]},
+        "branch": {"type": ["string", "null"]},
+        "modified_files": {"type": ["integer", "null"], "minimum": 0},
+        "untracked_files": {"type": ["integer", "null"], "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {"$ref": "#/$defs/paths"}
+      }
+    }
+  },
+  "$defs": {
+    "paths": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "stringMap": {"type": "object", "additionalProperties": {"type": "string"}}
+  },
+  "oneOf": [
+    {"required": ["entries"], "not": {"required": ["project"]}},
+    {"required": ["project", "directories", "entrypoints", "configuration", "generated", "git", "evidence"], "not": {"required": ["entries"]}}
+  ],
+  "additionalProperties": false
+}

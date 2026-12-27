@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 455" role="img" aria-labelledby="title description">
+  <title id="title">Proposed persistent workspace flow</title>
+  <desc id="description">Workspace files feed a filesystem watcher, which updates persistent workspace knowledge. Agent A, Agent B, and Agent C query that shared knowledge.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrow)">
+    <path d="M 420 90 V 120"/>
+    <path d="M 420 190 V 220"/>
+    <path d="M 420 290 V 321 L 145 355"/>
+    <path d="M 420 290 V 355"/>
+    <path d="M 420 290 V 321 L 695 355"/>
+  </g>
+  <g fill="#f8fafc" stroke="#475569" stroke-width="2">
+    <rect x="250" y="20" width="340" height="70" rx="10"/>
+    <rect x="250" y="120" width="340" height="70" rx="10"/>
+    <rect x="55" y="355" width="180" height="70" rx="10"/>
+    <rect x="330" y="355" width="180" height="70" rx="10"/>
+    <rect x="605" y="355" width="180" height="70" rx="10"/>
+  </g>
+  <rect x="250" y="220" width="340" height="70" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <g fill="#0f172a" font-family="Arial, Helvetica, sans-serif" font-size="20" text-anchor="middle">
+    <text x="420" y="62">Workspace files</text>
+    <text x="420" y="162">Filesystem watcher</text>
+    <text x="420" y="262" font-weight="bold">Persistent workspace knowledge</text>
+    <text x="145" y="397">Agent A</text>
+    <text x="420" y="397">Agent B</text>
+    <text x="695" y="397">Agent C</text>
+  </g>
+</svg>

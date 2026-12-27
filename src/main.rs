@@ -1,5 +1,5 @@
 use clap::{Parser, ValueEnum};
-use std::{path::PathBuf, process::ExitCode};
+use std::{io::IsTerminal, path::PathBuf, process::ExitCode};
 
 #[derive(Clone, ValueEnum)]
 enum Format {
@@ -32,14 +32,17 @@ struct Args {
 
 fn main() -> ExitCode {
     let args = Args::parse();
+    let colored = std::io::stdout().is_terminal()
+        && std::env::var_os("NO_COLOR").is_none()
+        && std::env::var("TERM").map_or(true, |term| term != "dumb");
     let report = auls::Scan::new(&args.path, args.max_entries)
         .and_then(|scan| scan.run(args.context.is_some()));
     match report {
         Ok(report) => {
             let output = match args.format {
-                Format::Yaml => auls::value::yaml(&report.to_value()),
+                Format::Yaml => auls::value::yaml_with_color(&report.to_value(), colored),
                 Format::Json => format!("{}\n", auls::value::json(&report.to_value())),
-                Format::Text => report.text(),
+                Format::Text => report.text_with_kind_color(colored),
             };
             print!("{output}");
             ExitCode::SUCCESS

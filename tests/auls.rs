@@ -30,14 +30,210 @@ fn git(root: &Path, args: &[&str]) {
 fn plain_listing_is_sorted_and_does_not_recurse() {
     let dir = tempdir().unwrap();
     write(dir.path(), "z.txt", "z");
-    write(dir.path(), "a/nested.txt", "a");
+    write(dir.path(), "z_dir/nested.txt", "z");
+    write(dir.path(), "a_dir/nested.txt", "a");
     write(dir.path(), ".hidden", "h");
     let report = scan(dir.path(), false, 100);
     let names: Vec<_> = report.entries.iter().map(|e| e.name.as_str()).collect();
-    assert_eq!(names, [".hidden", "a", "z.txt"]);
+    assert_eq!(names, ["a_dir", "z_dir", ".hidden", "z.txt"]);
     assert!(report.project.is_none());
     assert!(!value::json(&report.to_value()).contains("nested.txt"));
     assert!(value::yaml(&report.to_value()).contains("entries:"));
+}
+
+#[test]
+fn descriptions_come_from_the_listed_directory_only() {
+    let dir = tempdir().unwrap();
+    write(
+        dir.path(),
+        ".auls.toml",
+        "[descriptions]\nsrc = 'Application source'\n'Cargo.toml' = 'Rust package manifest'\n'lib.rs' = 'Not a direct child'\n",
+    );
+    write(dir.path(), "Cargo.toml", "[package]\nname = 'demo'\n");
+    write(
+        dir.path(),
+        "src/.auls.toml",
+        "[descriptions]\n'lib.rs' = 'Library API'\n",
+    );
+    write(dir.path(), "src/lib.rs", "");
+
+    let report = scan(dir.path(), false, 100);
+    assert!(report.complete);
+    assert_eq!(
+        report.to_value().get("schema_version"),
+        Some(&Value::Number(2))
+    );
+    assert_eq!(
+        report
+            .entries
+            .iter()
+            .find(|e| e.name == "src")
+            .unwrap()
+            .description
+            .as_deref(),
+        Some("Application source")
+    );
+    assert_eq!(
+        report
+            .entries
+            .iter()
+            .find(|e| e.name == "Cargo.toml")
+            .unwrap()
+            .description
+            .as_deref(),
+        Some("Rust package manifest")
+    );
+    assert!(!value::json(&report.to_value()).contains("Library API"));
+    let yaml = value::yaml(&report.to_value());
+    assert!(yaml.contains(
+        "name: src\n    path: src\n    kind: directory\n    description: Application source\n"
+    ));
+    let json = value::json(&report.to_value());
+    assert!(json.contains("\"name\":\"src\",\"path\":\"src\",\"kind\":\"directory\",\"description\":\"Application source\""));
+    assert!(
+        report
+            .text()
+            .contains("directory\tsrc\tApplication source\n")
+    );
+
+    let nested = scan(&dir.path().join("src"), false, 100);
+    assert_eq!(
+        nested
+            .entries
+            .iter()
+            .find(|e| e.name == "lib.rs")
+            .unwrap()
+            .description
+            .as_deref(),
+        Some("Library API")
+    );
+    assert!(nested.text().contains("file\tlib.rs\tLibrary API\n"));
+    let project = scan(dir.path(), true, 100);
+    assert!(project.complete);
+    assert!(project.entries.iter().all(|e| e.description.is_none()));
+}
+
+#[test]
+fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
+    let dir = tempdir().unwrap();
+    write(dir.path(), ".auls.toml", "[descriptions]\nitem = 5\n");
+    write(dir.path(), "item", "");
+    let report = scan(dir.path(), false, 100);
+    assert!(!report.complete);
+    assert_eq!(report.entries.len(), 2);
+    assert!(report.entries.iter().all(|e| e.description.is_none()));
+    assert!(
+        report
+            .warnings
+            .iter()
+            .any(|w| w.code == "invalid_descriptions")
+    );
+
+    write(dir.path(), ".auls.toml", "[descriptions\n");
+    let report = scan(dir.path(), false, 100);
+    assert!(!report.complete);
+    assert!(
+        report
+            .warnings
+            .iter()
+            .any(|w| w.code == "invalid_descriptions")
+    );
+}
+
+#[test]
+fn report_metadata_precedes_entries_in_yaml_and_json() {
+    let dir = tempdir().unwrap();
+    write(dir.path(), "item.txt", "x");
+    let report = scan(dir.path(), false, 100);
+    let value = report.to_value();
+
+    let yaml = value::yaml(&value);
+    let yaml_keys: Vec<_> = yaml
+        .lines()
+        .filter(|line| !line.starts_with(' '))
+        .map(|line| line.split(':').next().unwrap())
+        .collect();
+    assert_eq!(
+        yaml_keys,
+        [
+            "root",
+            "complete",
+            "truncated",
+            "warnings",
+            "schema_version",
+            "entries"
+        ]
+    );
+
+    let json = value::json(&value);
+    let mut previous = 0;
+    for key in [
+        "root",
+        "complete",
+        "truncated",
+        "warnings",
+        "schema_version",
+        "entries",
+    ] {
+        let position = json.find(&format!("\"{key}\":")).unwrap();
+        assert!(position >= previous, "{key} is out of order");
+        previous = position;
+    }
+}
+
+#[test]
+fn listing_colors_only_directory_and_file_kinds() {
+    let dir = tempdir().unwrap();
+    fs::create_dir(dir.path().join("folder")).unwrap();
+    write(dir.path(), "file.txt", "x");
+    let report = scan(dir.path(), false, 100);
+
+    let plain_yaml = value::yaml(&report.to_value());
+    let colored_yaml = value::yaml_with_color(&report.to_value(), true);
+    assert_eq!(colored_yaml.matches("\x1b[94m").count(), 1);
+    assert_eq!(colored_yaml.matches("\x1b[92m").count(), 2);
+    assert!(colored_yaml.contains("complete: \x1b[92mtrue\x1b[0m\n"));
+    assert!(colored_yaml.contains("kind: \x1b[94mdirectory\x1b[0m\n"));
+    assert!(colored_yaml.contains("kind: \x1b[92mfile\x1b[0m\n"));
+    assert!(colored_yaml.contains("name: folder\n"));
+    assert!(colored_yaml.contains("path: file.txt\n"));
+    assert_eq!(
+        colored_yaml
+            .replace("\x1b[94m", "")
+            .replace("\x1b[92m", "")
+            .replace("\x1b[0m", ""),
+        plain_yaml
+    );
+
+    let plain_text = report.text();
+    let colored_text = report.text_with_kind_color(true);
+    assert!(colored_text.contains("\x1b[94mdirectory\x1b[0m\tfolder\n"));
+    assert!(colored_text.contains("\x1b[92mfile\x1b[0m\tfile.txt\n"));
+    assert_eq!(
+        colored_text
+            .replace("\x1b[94m", "")
+            .replace("\x1b[92m", "")
+            .replace("\x1b[0m", ""),
+        plain_text
+    );
+
+    let bin = env!("CARGO_BIN_EXE_auls");
+    let piped = Command::new(bin).arg(dir.path()).output().unwrap();
+    assert!(piped.status.success());
+    assert!(!piped.stdout.contains(&0x1b));
+}
+
+#[test]
+fn incomplete_value_is_bright_red() {
+    let report = value::map([
+        ("complete", Value::Bool(false)),
+        ("truncated", Value::Bool(false)),
+    ]);
+    assert_eq!(
+        value::yaml_with_color(&report, true),
+        "complete: \x1b[91mfalse\x1b[0m\ntruncated: false\n"
+    );
+    assert_eq!(value::yaml(&report), "complete: false\ntruncated: false\n");
 }
 
 #[test]
@@ -228,7 +424,11 @@ fn symlinks_are_listed_without_traversal() {
     let report = scan(dir.path(), true, 100);
     assert!(report.complete);
     assert!(report.project.unwrap().directories.is_empty());
-    assert_eq!(scan(dir.path(), false, 100).entries[0].kind, "symlink");
+    fs::create_dir(dir.path().join("z_dir")).unwrap();
+    write(dir.path(), "a_file", "x");
+    let entries = scan(dir.path(), false, 100).entries;
+    let kinds: Vec<_> = entries.iter().map(|e| e.kind).collect();
+    assert_eq!(kinds, ["directory", "symlink", "file"]);
 }
 
 #[cfg(unix)]

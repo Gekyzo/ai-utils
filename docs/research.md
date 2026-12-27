@@ -1,0 +1,34 @@
+# Research and validation
+
+## Prior work
+
+These are starting points for evaluating agent-facing interfaces; they are not evidence that the utilities in this repository improve agent performance.
+
+- https://arxiv.org/abs/2405.15793
+- https://github.com/SWE-agent/SWE-agent
+- https://aider.chat/docs/repomap.html — token-budgeted repository maps
+- https://tree-sitter.github.io/tree-sitter/ — incremental parsing
+- https://microsoft.github.io/language-server-protocol/ — semantic navigation
+- https://github.com/BurntSushi/ripgrep — text search
+- https://ast-grep.github.io/ — structural search and rewriting
+- https://modelcontextprotocol.io/ — agent tool integration
+
+## Evidence in this repository
+
+`auls` has [fixture tests](../tests/auls.rs) for listings, project facts, partial results, Git state, symlinks, and output formats. The [listing latency benchmark](auls.md#listing-latency-benchmark) compares plain `auls` text output with two GNU `ls` invocations on one warm-cache fixture; its [raw samples](../benchmarks/results/ls_vs_auls.csv) are checked in. This is a command latency measurement, not an agent-task evaluation.
+
+## Illustrative token model
+Traditional output = calls × average output tokens. Optimized output = traditional output × (1 − reduction fraction). Example: 40 calls × 2,500 tokens = 100,000 tokens; a hypothetical 75% reduction yields 25,000 tokens (4× output efficiency). Not a measured result; excludes reasoning, caching, repeated context and changes in call frequency.
+
+## Experiment
+Use Windows + WSL and realistic Java/Spring repositories. Compare the same model, task definitions, repository snapshots and permissions across:
+
+1. Standard agent tools (control).
+2. AI-native utilities via CLI or MCP.
+3. AI-native utilities plus persistent workspace indexing.
+
+Measure task success, total input/output tokens, tool calls, execution time, inference cost, repeated file reads, incorrect edits, context compactions and indexing overhead. Include cross-module changes, dependency analysis and architectural refactoring.
+
+## Limitations
+
+No agent traces or agent-task benchmark results are included. `auls` is the only implemented AU command; the other utilities and persistent workspace remain proposals. Excessive compression may harm correctness. The token model above is hypothetical. See the [roadmap](roadmap.md) for priorities and command status.
