@@ -24,7 +24,7 @@ C. AI-native utilities plus persistent workspace indexing.
 Measure task success, total input/output tokens, tool calls, execution time, inference cost, repeated file reads, incorrect edits, context compactions and indexing overhead. Include cross-module changes, dependency analysis and architectural refactoring.
 
 ## MVP priorities
-P0: auls, aucat, aufind. P1: audiff, auexec.
+P0: `auls` (implemented), `aucat` and `aufind` (proposed). P1: `audiff`, `auexec` (proposed).
 
 ## Roadmap
 1. au: AI-native shell utilities.
@@ -33,4 +33,4 @@ P0: auls, aucat, aufind. P1: audiff, auexec.
 4. Agent-native OS environment: userspace designed for autonomous agents.
 
 ## Limitations
-No local agent traces were inspected. No implementation or benchmark was performed. Examples, technology choices and performance targets are conceptual. Excessive compression may harm correctness. The export is a structured consolidation, not a verbatim transcript; interactive diagrams and simulator are represented as Markdown/Mermaid and formulas.
+No local agent traces or agent-task benchmarks were inspected. `auls` now has a CLI implementation and fixture tests; other tools and performance targets remain conceptual. Excessive compression may harm correctness. The export is a structured consolidation, not a verbatim transcript; interactive diagrams and simulator are represented as Markdown/Mermaid and formulas.

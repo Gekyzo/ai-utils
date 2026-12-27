@@ -2,11 +2,19 @@
 
 ## Project Structure & Module Organization
 
-This repository is currently a documentation and research project for au, a proposed set of AI-native computer interfaces. `README.md` introduces the thesis and links to the other documents. `tools.md` describes proposed commands and output contracts; `architecture.md` covers the planned middleware and persistent workspace; `research.md` records evidence, experiments, and the roadmap. There are no source, test, or asset directories yet. If implementation begins, document the new layout here and keep examples aligned with actual behavior.
+This repository documents au and implements its first utility, `auls`. `README.md` introduces the thesis; `tools.md` describes proposed commands; `auls.md` documents the working CLI; `auls-plan.md` records its implementation plan; `architecture.md` covers planned middleware; `research.md` records evidence and the roadmap. `src/main.rs` parses CLI arguments, `src/lib.rs` scans and detects project facts, and `src/value.rs` parses and renders structured data. `schema/auls-v1.schema.json` describes output. `tests/auls.rs` contains fixture tests. The remaining utilities are proposals.
 
 ## Development and Validation
 
-There is no build system or runnable application at present. Review the documents locally and use these checks before submitting changes:
+Build and test the Rust CLI with:
+
+```bash
+cargo build
+cargo test
+cargo run -- --context project
+```
+
+Review the documents locally and use these checks before submitting changes:
 
 ```bash
 rg --files                   # List project files
@@ -15,7 +23,7 @@ git diff --check          # Catch whitespace errors in tracked edits
 git status --short        # Check changed and newly added files
 ```
 
-Commands shown in the documents, such as `au project overview`, are design examples, not working project commands. Do not report them as tested functionality.
+Commands shown in the documents, such as `au project overview`, are design examples, not working project commands. `auls` is runnable; see `auls.md` for its supported arguments. Do not report proposed commands as tested functionality.
 
 ## Writing Style & Naming Conventions
 
@@ -23,7 +31,7 @@ Use descriptive Markdown headings, short paragraphs, fenced code blocks with lan
 
 ## Testing Guidelines
 
-No testing framework or coverage target exists yet. For documentation changes, check links and examples manually, run `git diff --check`, and confirm that claims about benchmarks or implementation are supported. When code is added, include focused tests and document the test command and naming convention in this guide.
+Rust integration tests live in `tests/*.rs` and run with `cargo test` (`cargo test --offline` when dependencies are cached). For documentation changes, check links and examples manually, run `git diff --check`, and confirm that claims about benchmarks or implementation are supported. For code changes, add focused fixtures and run `cargo fmt --check` and the tests.
 
 ## Commits & Pull Requests
 

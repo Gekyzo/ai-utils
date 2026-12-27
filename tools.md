@@ -24,6 +24,8 @@ Utility names use the `au` prefix followed by the existing command name. `auexec
 
 `auls --context project` returns detected language, framework, build system, directories, entrypoints, configuration, generated files and Git state. Architecture labels should be evidence-based.
 
+The implemented CLI and its actual fields are documented in [auls.md](auls.md). The YAML below is an earlier illustrative output sketch. The CLI defaults to YAML and also supports JSON and text output.
+
 ```yaml
 project:
   language: Java 21
