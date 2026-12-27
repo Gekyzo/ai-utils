@@ -31,4 +31,4 @@ Measure task success, total input/output tokens, tool calls, execution time, inf
 
 ## Limitations
 
-No agent traces or agent-task benchmark results are included. `auls` is the only implemented AU command; the other utilities and persistent workspace remain proposals. Excessive compression may harm correctness. The token model above is hypothetical. See the [roadmap](roadmap.md) for priorities and command status.
+No agent traces or agent-task benchmark results are included. `auls` is the only implemented GNU counterpart; `auinit` creates its optional description file. The other utilities and persistent workspace remain proposals. Excessive compression may harm correctness. The token model above is hypothetical. See the [roadmap](roadmap.md) for priorities and command status.

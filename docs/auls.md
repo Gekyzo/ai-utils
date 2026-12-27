@@ -1,6 +1,6 @@
 # `auls` CLI
 
-`auls` is a read-only, local directory listing and project summary command. It makes no model or network calls and needs no daemon. The command is implemented in Rust; other au commands in [tools.md](tools.md) remain proposals.
+`auls` is a read-only, local directory listing and project summary command. It makes no model or network calls and needs no daemon. The companion [`auinit`](auinit.md) command creates an optional description file; other au commands in [tools.md](tools.md) remain proposals.
 
 ## Build and run
 
@@ -22,7 +22,7 @@ auls [PATH] [--context project] [--format yaml|json|text] [--max-entries N]
 
 ## Describing entries
 
-Create `.auls.toml` in a directory to describe its immediate children. Keys under `[descriptions]` are child names, for files and directories alike:
+Run `auinit [PATH]` to create an empty `.auls.toml` and print a prompt for an LLM, or create the file yourself. An empty file is valid and supplies no descriptions. Keys under `[descriptions]` are child names, for files and directories alike:
 
 ```toml
 [descriptions]

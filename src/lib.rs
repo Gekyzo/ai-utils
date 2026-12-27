@@ -514,6 +514,10 @@ impl Scan {
             );
             return;
         };
+        // An empty scaffold is valid until descriptions have been added.
+        if source.trim().is_empty() {
+            return;
+        }
         let Ok(document) = source.parse::<toml::Table>() else {
             self.warn(
                 "invalid_descriptions",

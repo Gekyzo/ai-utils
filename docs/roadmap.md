@@ -1,6 +1,6 @@
 # Roadmap
 
-`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. **`auls` is the only implemented AU command.** The remaining names below are proposals. No delivery dates are set.
+`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. **`auls` is the only implemented GNU counterpart.** The companion [`auinit`](auinit.md) command creates its optional description file. The remaining names below are proposals. No delivery dates are set.
 
 ## GNU command counterparts
 

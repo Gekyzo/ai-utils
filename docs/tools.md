@@ -1,6 +1,6 @@
 # Tool concepts
 
-Utility names use the `au` prefix followed by the existing command name. `auexec` covers structured shell execution. Only `auls` is implemented; the other utilities are proposals. The [roadmap](roadmap.md) tracks status and priority.
+Utility names use the `au` prefix followed by the existing command name. `auexec` covers structured shell execution. `auls` and its [`auinit`](auinit.md) setup command are implemented; the other utilities are proposals. The [roadmap](roadmap.md) tracks status and priority.
 
 | Existing | AU utility | Purpose |
 |---|---|---|
