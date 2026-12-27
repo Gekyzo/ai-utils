@@ -122,7 +122,9 @@ fn yaml_lines(
 ) {
     let indent = "  ".repeat(depth);
     match value {
-        Value::Map(items) => yaml_map_lines(items.iter(), depth, out, colored, entry, warning),
+        Value::Map(items) => {
+            yaml_map_lines(items.iter(), depth, out, colored, entry, warning, false)
+        }
         Value::OrderedMap(items) => yaml_map_lines(
             items.iter().map(|(k, v)| (k, v)),
             depth,
@@ -130,25 +132,34 @@ fn yaml_lines(
             colored,
             entry,
             warning,
+            false,
         ),
         Value::List(items) => {
             for item in items {
-                out.push_str(&indent);
-                out.push('-');
                 match item {
                     Value::Map(m) if !m.is_empty() => {
-                        out.push('\n');
-                        yaml_lines(item, depth + 1, out, colored, entry, warning);
+                        yaml_map_lines(m.iter(), depth + 1, out, colored, entry, warning, true);
                     }
                     Value::OrderedMap(m) if !m.is_empty() => {
-                        out.push('\n');
-                        yaml_lines(item, depth + 1, out, colored, entry, warning);
+                        yaml_map_lines(
+                            m.iter().map(|(k, v)| (k, v)),
+                            depth + 1,
+                            out,
+                            colored,
+                            entry,
+                            warning,
+                            true,
+                        );
                     }
                     Value::List(l) if !l.is_empty() => {
+                        out.push_str(&indent);
+                        out.push('-');
                         out.push('\n');
                         yaml_lines(item, depth + 1, out, colored, false, warning);
                     }
                     _ => {
+                        out.push_str(&indent);
+                        out.push('-');
                         out.push(' ');
                         out.push_str(&color::muted(&yaml_inline(item), colored && warning));
                         out.push('\n');
@@ -171,10 +182,19 @@ fn yaml_map_lines<'a>(
     colored: bool,
     entry: bool,
     warning: bool,
+    list_item: bool,
 ) {
     let indent = "  ".repeat(depth);
+    let list_indent = "  ".repeat(depth.saturating_sub(1));
+    let mut first = true;
     for (key, item) in items {
-        out.push_str(&indent);
+        if list_item && first {
+            out.push_str(&list_indent);
+            out.push_str("- ");
+        } else {
+            out.push_str(&indent);
+        }
+        first = false;
         out.push_str(&yaml_scalar(key));
         out.push(':');
         match item {

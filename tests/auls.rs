@@ -86,7 +86,7 @@ fn descriptions_come_from_the_listed_directory_only() {
     assert!(!value::json(&report.to_value()).contains("Library API"));
     let yaml = value::yaml(&report.to_value());
     assert!(yaml.contains(
-        "name: src\n    path: src\n    kind: directory\n    description: Application source\n"
+        "  - name: src\n    path: src\n    kind: directory\n    description: Application source\n"
     ));
     assert!(
         value::yaml_with_color(&report.to_value(), true)
@@ -138,7 +138,7 @@ fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
             .any(|w| w.code == "invalid_descriptions")
     );
     let colored = value::yaml_with_color(&report.to_value(), true);
-    assert!(colored.contains("code: \x1b[90minvalid_descriptions\x1b[0m\n"));
+    assert!(colored.contains("  - code: \x1b[90minvalid_descriptions\x1b[0m\n"));
     assert!(colored.contains("path: \x1b[90m.auls.toml\x1b[0m\n"));
 
     write(dir.path(), ".auls.toml", "[descriptions\n");
