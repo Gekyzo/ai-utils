@@ -112,33 +112,23 @@ fn yaml_scalar(s: &str) -> String {
     }
 }
 
-fn yaml_lines(
-    value: &Value,
-    depth: usize,
-    out: &mut String,
-    colored: bool,
-    entry: bool,
-    warning: bool,
-) {
+fn yaml_lines(value: &Value, depth: usize, out: &mut String, colored: bool, entry: bool) {
     let indent = "  ".repeat(depth);
     match value {
-        Value::Map(items) => {
-            yaml_map_lines(items.iter(), depth, out, colored, entry, warning, false)
-        }
+        Value::Map(items) => yaml_map_lines(items.iter(), depth, out, colored, entry, false),
         Value::OrderedMap(items) => yaml_map_lines(
             items.iter().map(|(k, v)| (k, v)),
             depth,
             out,
             colored,
             entry,
-            warning,
             false,
         ),
         Value::List(items) => {
             for item in items {
                 match item {
                     Value::Map(m) if !m.is_empty() => {
-                        yaml_map_lines(m.iter(), depth + 1, out, colored, entry, warning, true);
+                        yaml_map_lines(m.iter(), depth + 1, out, colored, entry, true);
                     }
                     Value::OrderedMap(m) if !m.is_empty() => {
                         yaml_map_lines(
@@ -147,7 +137,6 @@ fn yaml_lines(
                             out,
                             colored,
                             entry,
-                            warning,
                             true,
                         );
                     }
@@ -155,13 +144,13 @@ fn yaml_lines(
                         out.push_str(&indent);
                         out.push('-');
                         out.push('\n');
-                        yaml_lines(item, depth + 1, out, colored, false, warning);
+                        yaml_lines(item, depth + 1, out, colored, false);
                     }
                     _ => {
                         out.push_str(&indent);
                         out.push('-');
                         out.push(' ');
-                        out.push_str(&color::muted(&yaml_inline(item), colored && warning));
+                        out.push_str(&yaml_inline(item));
                         out.push('\n');
                     }
                 }
@@ -169,7 +158,7 @@ fn yaml_lines(
         }
         _ => {
             out.push_str(&indent);
-            out.push_str(&color::muted(&yaml_inline(value), colored && warning));
+            out.push_str(&yaml_inline(value));
             out.push('\n');
         }
     }
@@ -181,7 +170,6 @@ fn yaml_map_lines<'a>(
     out: &mut String,
     colored: bool,
     entry: bool,
-    warning: bool,
     list_item: bool,
 ) {
     let indent = "  ".repeat(depth);
@@ -195,27 +183,19 @@ fn yaml_map_lines<'a>(
             out.push_str(&indent);
         }
         first = false;
-        out.push_str(&yaml_scalar(key));
-        out.push(':');
+        out.push_str(&color::muted(&format!("{}:", yaml_scalar(key)), colored));
         match item {
             Value::Map(m) if !m.is_empty() => {
                 out.push('\n');
-                yaml_lines(item, depth + 1, out, colored, false, warning);
+                yaml_lines(item, depth + 1, out, colored, false);
             }
             Value::OrderedMap(m) if !m.is_empty() => {
                 out.push('\n');
-                yaml_lines(item, depth + 1, out, colored, false, warning);
+                yaml_lines(item, depth + 1, out, colored, false);
             }
             Value::List(l) if !l.is_empty() => {
                 out.push('\n');
-                yaml_lines(
-                    item,
-                    depth + 1,
-                    out,
-                    colored,
-                    key == "entries",
-                    warning || depth == 0 && key == "warnings",
-                );
+                yaml_lines(item, depth + 1, out, colored, key == "entries");
             }
             _ => {
                 out.push(' ');
@@ -227,12 +207,6 @@ fn yaml_map_lines<'a>(
                     out.push_str(&color::complete(*v, colored));
                 } else if entry && key == "kind" {
                     out.push_str(&color::kind(&scalar, colored));
-                } else if entry && key == "description" {
-                    out.push_str(&color::muted(&scalar, colored));
-                } else if warning
-                    || depth == 0 && matches!(key.as_str(), "root" | "schema_version" | "warnings")
-                {
-                    out.push_str(&color::muted(&scalar, colored));
                 } else {
                     out.push_str(&scalar);
                 }
@@ -258,7 +232,7 @@ pub fn yaml(value: &Value) -> String {
 }
 pub fn yaml_with_color(value: &Value, colored: bool) -> String {
     let mut out = String::new();
-    yaml_lines(value, 0, &mut out, colored, false, false);
+    yaml_lines(value, 0, &mut out, colored, false);
     out
 }
 

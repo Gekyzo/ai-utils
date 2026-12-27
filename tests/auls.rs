@@ -90,7 +90,7 @@ fn descriptions_come_from_the_listed_directory_only() {
     ));
     assert!(
         value::yaml_with_color(&report.to_value(), true)
-            .contains("description: \x1b[90mApplication source\x1b[0m\n")
+            .contains("\x1b[90mdescription:\x1b[0m Application source\n")
     );
     let json = value::json(&report.to_value());
     assert!(json.contains("\"name\":\"src\",\"path\":\"src\",\"kind\":\"directory\",\"description\":\"Application source\""));
@@ -102,7 +102,7 @@ fn descriptions_come_from_the_listed_directory_only() {
     assert!(
         report
             .text_with_kind_color(true)
-            .contains("\tsrc\t\x1b[90mApplication source\x1b[0m\n")
+            .contains("\tsrc\tApplication source\n")
     );
 
     let nested = scan(&dir.path().join("src"), false, 100);
@@ -120,6 +120,9 @@ fn descriptions_come_from_the_listed_directory_only() {
     let project = scan(dir.path(), true, 100);
     assert!(project.complete);
     assert!(project.entries.iter().all(|e| e.description.is_none()));
+    let project_yaml = value::yaml_with_color(&project.to_value(), true);
+    assert!(project_yaml.contains("\x1b[90mproject:\x1b[0m\n"));
+    assert!(project_yaml.contains("\x1b[90mlanguage:\x1b[0m"));
 }
 
 #[test]
@@ -138,8 +141,8 @@ fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
             .any(|w| w.code == "invalid_descriptions")
     );
     let colored = value::yaml_with_color(&report.to_value(), true);
-    assert!(colored.contains("  - code: \x1b[90minvalid_descriptions\x1b[0m\n"));
-    assert!(colored.contains("path: \x1b[90m.auls.toml\x1b[0m\n"));
+    assert!(colored.contains("  - \x1b[90mcode:\x1b[0m invalid_descriptions\n"));
+    assert!(colored.contains("\x1b[90mpath:\x1b[0m .auls.toml\n"));
 
     write(dir.path(), ".auls.toml", "[descriptions\n");
     let report = scan(dir.path(), false, 100);
@@ -204,14 +207,15 @@ fn listing_colors_only_directory_and_file_kinds() {
     let colored_yaml = value::yaml_with_color(&report.to_value(), true);
     assert_eq!(colored_yaml.matches("\x1b[94m").count(), 1);
     assert_eq!(colored_yaml.matches("\x1b[92m").count(), 2);
-    assert!(colored_yaml.contains("root: \x1b[90m"));
-    assert!(colored_yaml.contains("warnings: \x1b[90m[]\x1b[0m\n"));
-    assert!(colored_yaml.contains("schema_version: \x1b[90m2\x1b[0m\n"));
-    assert!(colored_yaml.contains("complete: \x1b[92mtrue\x1b[0m\n"));
-    assert!(colored_yaml.contains("kind: \x1b[94mdirectory\x1b[0m\n"));
-    assert!(colored_yaml.contains("kind: \x1b[92mfile\x1b[0m\n"));
-    assert!(colored_yaml.contains("name: folder\n"));
-    assert!(colored_yaml.contains("path: file.txt\n"));
+    assert!(colored_yaml.contains("\x1b[90mroot:\x1b[0m "));
+    assert!(colored_yaml.contains("\x1b[90mwarnings:\x1b[0m []\n"));
+    assert!(colored_yaml.contains("\x1b[90mschema_version:\x1b[0m 2\n"));
+    assert!(colored_yaml.contains("\x1b[90mcomplete:\x1b[0m \x1b[92mtrue\x1b[0m\n"));
+    assert!(colored_yaml.contains("\x1b[90mentries:\x1b[0m\n"));
+    assert!(colored_yaml.contains("\x1b[90mkind:\x1b[0m \x1b[94mdirectory\x1b[0m\n"));
+    assert!(colored_yaml.contains("\x1b[90mkind:\x1b[0m \x1b[92mfile\x1b[0m\n"));
+    assert!(colored_yaml.contains("\x1b[90mname:\x1b[0m folder\n"));
+    assert!(colored_yaml.contains("\x1b[90mpath:\x1b[0m file.txt\n"));
     assert_eq!(
         colored_yaml
             .replace("\x1b[94m", "")
@@ -247,7 +251,7 @@ fn incomplete_value_is_bright_red() {
     ]);
     assert_eq!(
         value::yaml_with_color(&report, true),
-        "complete: \x1b[91mfalse\x1b[0m\ntruncated: false\n"
+        "\x1b[90mcomplete:\x1b[0m \x1b[91mfalse\x1b[0m\n\x1b[90mtruncated:\x1b[0m false\n"
     );
     assert_eq!(value::yaml(&report), "complete: false\ntruncated: false\n");
 }

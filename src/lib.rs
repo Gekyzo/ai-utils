@@ -309,7 +309,7 @@ impl Report {
                 out.push_str(&format!("{}\t{}", color::kind(e.kind, color_kinds), e.path));
                 if let Some(description) = &e.description {
                     out.push('\t');
-                    out.push_str(&color::muted(description, color_kinds));
+                    out.push_str(description);
                 }
                 out.push('\n');
             }
