@@ -88,12 +88,21 @@ fn descriptions_come_from_the_listed_directory_only() {
     assert!(yaml.contains(
         "name: src\n    path: src\n    kind: directory\n    description: Application source\n"
     ));
+    assert!(
+        value::yaml_with_color(&report.to_value(), true)
+            .contains("description: \x1b[90mApplication source\x1b[0m\n")
+    );
     let json = value::json(&report.to_value());
     assert!(json.contains("\"name\":\"src\",\"path\":\"src\",\"kind\":\"directory\",\"description\":\"Application source\""));
     assert!(
         report
             .text()
             .contains("directory\tsrc\tApplication source\n")
+    );
+    assert!(
+        report
+            .text_with_kind_color(true)
+            .contains("\tsrc\t\x1b[90mApplication source\x1b[0m\n")
     );
 
     let nested = scan(&dir.path().join("src"), false, 100);

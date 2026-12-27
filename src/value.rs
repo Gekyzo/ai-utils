@@ -191,6 +191,8 @@ fn yaml_map_lines<'a>(
                     out.push_str(&color::complete(*v, colored));
                 } else if entry && key == "kind" {
                     out.push_str(&color::kind(&scalar, colored));
+                } else if entry && key == "description" {
+                    out.push_str(&color::description(&scalar, colored));
                 } else {
                     out.push_str(&scalar);
                 }
