@@ -1,6 +1,6 @@
 # `auls` CLI
 
-`auls` is a read-only, local directory listing and project summary command. It makes no model or network calls and needs no daemon. The companion [`auinit`](auinit.md) command creates an optional description file; other au commands in [tools.md](tools.md) remain proposals.
+`auls` is a local directory listing and project summary command. It does not modify the inspected directory, make model or network calls, or need a daemon. By default it writes a validated scan cache under the user's cache directory. The companion [`auinit`](auinit.md) command creates an optional shared configuration file; other au commands in [tools.md](tools.md) remain proposals.
 
 ## Build and run
 
@@ -15,14 +15,14 @@ cargo run -- . --context project --format json
 After installation with `cargo install --path .`, use `auls` in place of `cargo run --`. Add `--offline` to Cargo commands when dependencies are already cached and network access is unavailable.
 
 ```text
-auls [PATH] [--context project] [--format yaml|json|text] [--max-entries N]
+auls [PATH] [--context project] [--format yaml|json|text] [--max-entries N] [--cache auto|off] [--cache-status]
 ```
 
 `PATH` defaults to the current directory. The output `root` is its canonical absolute path. Plain mode lists direct children, including hidden files, in `entries`. Directories appear first, symlinks and other entries next, and files last; names are sorted within each group. Each entry has `name`, `path`, and `kind`, plus `target` when a symlink target can be read and `description` when one is declared. Project mode replaces `entries` with `project`, `directories`, `entrypoints`, `configuration`, `generated`, `git`, and `evidence`. Both modes include `schema_version`, `root`, `complete`, `truncated`, and `warnings`. YAML is the default; JSON has the same fields. The structured output follows [schema version 2](../schema/auls-v2.schema.json). Text output is a human-readable summary and omits some structured metadata, including `complete`, `truncated`, and warning paths.
 
 ## Describing entries
 
-Run `auinit [PATH]` to create an empty `.auls.toml` and print a prompt for an LLM, or create the file yourself. An empty file is valid and supplies no descriptions. Keys under `[descriptions]` are child names, for files and directories alike:
+Run `auinit [PATH]` to create an empty `.au.toml` and print a prompt for an LLM, or create the file yourself. This file is shared configuration for future au commands; `auls` uses its optional `[descriptions]` table. An empty file or one with other sections only supplies no descriptions. Keys under `[descriptions]` are child names, for files and directories alike:
 
 ```toml
 [descriptions]
@@ -30,7 +30,24 @@ src = "Application source and CLI implementation"
 "Cargo.toml" = "Rust package manifest and dependencies"
 ```
 
-For `src/lib.rs`, write its description in `src/.auls.toml`, then run `auls src`. Plain listings read only the `.auls.toml` in the requested directory, when it is a regular file included in the entry budget. They do not read description files in child directories. Unknown keys are ignored, and entries without a declared description omit the field. Descriptions appear in YAML and JSON and as a third tab-separated column in text output. Each description must be a nonempty, single line of at most 240 characters; the file has a 64 KiB read limit. Invalid or unreadable description files produce warnings and `complete: false`. Project mode does not read `.auls.toml`.
+For `src/lib.rs`, write its description in `src/.au.toml`, then run `auls src`. Plain listings read only the `.au.toml` in the requested directory, when it is a regular file included in the entry budget. They do not read configuration files in child directories. Other sections and unknown keys are ignored, and entries without a declared description omit the field. Descriptions appear in YAML and JSON and as a third tab-separated column in text output. Each description must be a nonempty, single line of at most 240 characters; the file has a 64 KiB read limit. Invalid or unreadable configuration files produce warnings and `complete: false`. Project mode does not read `.au.toml`.
+
+If you already have `.auls.toml` files, rename each one to `.au.toml`. The old name is no longer read for descriptions.
+
+## Scan cache
+
+`--cache auto` is the default. The first successful, complete scan writes a versioned cache entry in `$XDG_CACHE_HOME/au` or `~/.cache/au`. Cache files are outside the inspected directory. A later run validates recorded filesystem metadata and either uses the entry or rescans and replaces it. Project mode queries Git status on every run, including cache hits. Incomplete results are never cached. Cache failures silently fall back to a scan. Cache entries are separate for the path, mode, and entry limit.
+
+Use `--cache off` to scan without reading or writing cache entries. Add `--cache-status` to print `hit`, `miss`, or `disabled` to standard error. The cache uses metadata such as file size and modification time, so external changes that preserve all recorded metadata may escape invalidation. The cache contains listing and project facts; treat the user's cache directory as private.
+
+Run the [cache benchmark](../benchmarks/cache.py) after building a release binary:
+
+```bash
+cargo build --release --offline
+python3 benchmarks/cache.py --auls target/release/auls --csv benchmarks/results/cache.csv
+```
+
+The script warms the filesystem, times one first cache fill per mode, then runs 40 uncached and 40 cached calls per mode in randomized order (seed 42). It discards standard output; Python's `perf_counter_ns` measures each subprocess, including startup and cache validation. On 27 December 2026 on the machine described below, a 1,000-file root with 400 Java files gave warm median latencies of 4.669 ms uncached versus 3.589 ms cached for plain listings, and 50.468 ms versus 44.738 ms for project summaries. The first cache fills took 23.537 ms and 58.042 ms respectively. These are one fixture's timings; [raw samples](../benchmarks/results/cache.csv) support recalculating the median and 95th percentile.
 
 In a terminal, the `kind` value is bright blue (ANSI 94) for directories and bright green (ANSI 92) for files in YAML and text output. In YAML, `complete` is bright green when `true` and bright red (ANSI 91) when `false`. Other values use the terminal's default color. Redirected output, JSON, `NO_COLOR`, and `TERM=dumb` remain uncolored.
 
@@ -47,7 +64,7 @@ cargo build --release --offline
 python3 benchmarks/ls_vs_auls.py --auls target/release/auls --csv benchmarks/results/ls_vs_auls.csv
 ```
 
-The script runs `ls -A1 --color=never PATH`, `ls -Al --color=never PATH`, and `auls PATH --format text` with `LC_ALL=C`. It discards standard output to `/dev/null`, performs five warm-up runs per command, then measures 40 runs per command with randomized order (seed 42). Timing uses Python's `perf_counter_ns` around each subprocess, so process startup is included. The table gives the median and nearest-rank 95th percentile of these warm-cache runs; [raw timings](../benchmarks/results/ls_vs_auls.csv) are in milliseconds.
+The script runs `ls -A1 --color=never PATH`, `ls -Al --color=never PATH`, and `auls PATH --format text --cache off` with `LC_ALL=C`. It discards standard output to `/dev/null`, performs five warm-up runs per command, then measures 40 runs per command with randomized order (seed 42). Timing uses Python's `perf_counter_ns` around each subprocess, so process startup is included. The table records the pre-cache baseline; [raw timings](../benchmarks/results/ls_vs_auls.csv) are in milliseconds.
 
 | Command | Median | 95th percentile |
 | --- | ---: | ---: |

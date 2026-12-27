@@ -46,7 +46,7 @@ def main() -> None:
         commands = {
             "ls -A1": [ls, "-A1", "--color=never", str(root)],
             "ls -Al": [ls, "-Al", "--color=never", str(root)],
-            "auls text": [auls, str(root), "--format", "text"],
+            "auls text": [auls, str(root), "--format", "text", "--cache", "off"],
         }
         for _ in range(5):
             for command in commands.values():

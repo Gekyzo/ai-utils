@@ -24,7 +24,7 @@ fn main() -> ExitCode {
         }
     };
 
-    let destination = root.join(".auls.toml");
+    let destination = root.join(".au.toml");
     match fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -51,12 +51,15 @@ fn main() -> ExitCode {
         }
     }
 
+    // Prime the same plain-listing cache used by the first auls invocation.
+    let _ = auls::cache::run(&root, 2000, false, true);
+
     println!(
-        "Fill .auls.toml with short descriptions of this directory's immediate children.\n\
-         Add a [descriptions] table with each child name as a TOML key and its description as a string.\n\n\
+        "Fill .au.toml with short descriptions of this directory's immediate children.\n\
+         Add or update a [descriptions] table with each child name as a TOML key and its description as a string. Preserve other sections.\n\n\
          Prompt for an LLM:\n\
-         Inspect the immediate children of {}. Write only the contents of .auls.toml as valid TOML. \
-         Use a [descriptions] table with one entry per child, excluding .auls.toml. \
+         Inspect the immediate children of {}. Update only the [descriptions] table in .au.toml and preserve other sections. \
+         Use one entry per child, excluding .au.toml. \
          Describe each child's purpose based on evidence you can inspect; do not guess. \
          Keep every description to one line, at most 240 characters. \
          Quote TOML keys when needed. If you cannot inspect the directory, ask me for its listing.",

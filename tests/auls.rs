@@ -46,13 +46,13 @@ fn descriptions_come_from_the_listed_directory_only() {
     let dir = tempdir().unwrap();
     write(
         dir.path(),
-        ".auls.toml",
+        ".au.toml",
         "[descriptions]\nsrc = 'Application source'\n'Cargo.toml' = 'Rust package manifest'\n'lib.rs' = 'Not a direct child'\n",
     );
     write(dir.path(), "Cargo.toml", "[package]\nname = 'demo'\n");
     write(
         dir.path(),
-        "src/.auls.toml",
+        "src/.au.toml",
         "[descriptions]\n'lib.rs' = 'Library API'\n",
     );
     write(dir.path(), "src/lib.rs", "");
@@ -126,9 +126,18 @@ fn descriptions_come_from_the_listed_directory_only() {
 }
 
 #[test]
+fn shared_au_config_does_not_require_descriptions() {
+    let dir = tempdir().unwrap();
+    write(dir.path(), ".au.toml", "[future_command]\nvalue = 'kept'\n");
+    let report = scan(dir.path(), false, 100);
+    assert!(report.complete);
+    assert!(report.warnings.is_empty());
+}
+
+#[test]
 fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
     let dir = tempdir().unwrap();
-    write(dir.path(), ".auls.toml", "[descriptions]\nitem = 5\n");
+    write(dir.path(), ".au.toml", "[descriptions]\nitem = 5\n");
     write(dir.path(), "item", "");
     let report = scan(dir.path(), false, 100);
     assert!(!report.complete);
@@ -142,9 +151,9 @@ fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
     );
     let colored = value::yaml_with_color(&report.to_value(), true);
     assert!(colored.contains("  - \x1b[90mcode:\x1b[0m invalid_descriptions\n"));
-    assert!(colored.contains("\x1b[90mpath:\x1b[0m .auls.toml\n"));
+    assert!(colored.contains("\x1b[90mpath:\x1b[0m .au.toml\n"));
 
-    write(dir.path(), ".auls.toml", "[descriptions\n");
+    write(dir.path(), ".au.toml", "[descriptions\n");
     let report = scan(dir.path(), false, 100);
     assert!(!report.complete);
     assert!(

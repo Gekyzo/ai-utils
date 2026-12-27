@@ -15,9 +15,9 @@ fn creates_empty_scaffold_and_prints_usable_prompt() {
 
     let result = run(dir.path());
     assert!(result.status.success());
-    assert_eq!(fs::read(dir.path().join(".auls.toml")).unwrap(), b"");
+    assert_eq!(fs::read(dir.path().join(".au.toml")).unwrap(), b"");
     let stdout = String::from_utf8(result.stdout).unwrap();
-    assert!(stdout.contains("Fill .auls.toml"));
+    assert!(stdout.contains("Fill .au.toml"));
     assert!(stdout.contains("Prompt for an LLM:"));
     assert!(stdout.contains("[descriptions]"));
     assert!(stdout.contains("at most 240 characters"));
@@ -34,7 +34,7 @@ fn creates_empty_scaffold_and_prints_usable_prompt() {
 #[test]
 fn rerun_preserves_existing_descriptions() {
     let dir = tempdir().unwrap();
-    let destination = dir.path().join(".auls.toml");
+    let destination = dir.path().join(".au.toml");
     let source = "[descriptions]\nitem = 'Existing description'\n";
     fs::write(&destination, source).unwrap();
 
@@ -56,7 +56,7 @@ fn rejects_non_directory_and_scaffold_name_collision() {
     let result = run(&file);
     assert_eq!(result.status.code(), Some(2));
 
-    fs::create_dir(dir.path().join(".auls.toml")).unwrap();
+    fs::create_dir(dir.path().join(".au.toml")).unwrap();
     let result = run(dir.path());
     assert_eq!(result.status.code(), Some(2));
     assert!(

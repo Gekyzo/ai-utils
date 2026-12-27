@@ -1,6 +1,6 @@
 # Roadmap
 
-`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. **`auls` is the only implemented GNU counterpart.** The companion [`auinit`](auinit.md) command creates its optional description file. The remaining names below are proposals. No delivery dates are set.
+`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. **`auls` is the only implemented GNU counterpart.** The companion [`auinit`](auinit.md) command creates the shared `.au.toml` configuration file. The remaining names below are proposals. No delivery dates are set.
 
 ## GNU command counterparts
 
@@ -35,7 +35,7 @@ These are tracked separately because they are not GNU command counterparts in th
 
 ### P0: useful project discovery
 
-1. **`auls` — implemented.** Maintain its bounded, read-only listing and project summary. Keep its schema, evidence, warnings, and fixture tests aligned with the [CLI guide](auls.md).
+1. **`auls` — implemented.** Maintain its bounded listing and project summary, with an optional scan cache outside the inspected directory. Keep its schema, evidence, warnings, and fixture tests aligned with the [CLI guide](auls.md).
 2. **`aucat` — proposed.** Define a selective reading contract that can return exact source ranges and a compact structural outline. Preserve access to the original text so summaries can be checked.
 3. **`aufind` — proposed.** Define project-aware discovery with ranked locations and explicit evidence. Establish how results are validated before adding semantic ranking or optional embeddings.
 

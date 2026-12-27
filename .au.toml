@@ -1,5 +1,5 @@
 [descriptions]
-".auls.toml" = "Descriptions for this directory's immediate entries"
+".au.toml" = "Descriptions for this directory's immediate entries"
 ".git" = "Git repository metadata"
 ".gitignore" = "Paths excluded from Git, including Cargo build output"
 "AGENTS.md" = "Repository structure, conventions, and validation instructions for agents"

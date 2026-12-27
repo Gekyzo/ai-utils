@@ -1,3 +1,4 @@
+pub mod cache;
 mod color;
 pub mod value;
 
@@ -117,6 +118,22 @@ pub struct Report {
     pub warnings: Vec<Warning>,
 }
 impl Report {
+    fn refresh_git(&mut self) {
+        if self.project.is_none() {
+            return;
+        }
+        let git = git::probe(&self.root, |code, message| {
+            self.complete = false;
+            self.warnings.push(Warning {
+                code,
+                message,
+                path: None,
+            });
+        });
+        self.project.as_mut().unwrap().git = git;
+        self.warnings
+            .sort_by(|a, b| (&a.code, &a.path, &a.message).cmp(&(&b.code, &b.path, &b.message)));
+    }
     pub fn to_value(&self) -> Value {
         let mut common = BTreeMap::new();
         common.insert("schema_version".into(), Value::Number(2));
@@ -325,6 +342,7 @@ pub struct Scan {
     root: PathBuf,
     limit: usize,
     seen: BTreeSet<PathBuf>,
+    dependencies: BTreeSet<PathBuf>,
     report: Report,
 }
 impl Scan {
@@ -351,6 +369,7 @@ impl Scan {
             root: root.clone(),
             limit,
             seen: BTreeSet::new(),
+            dependencies: BTreeSet::new(),
             report: Report {
                 root,
                 entries: Vec::new(),
@@ -385,6 +404,7 @@ impl Scan {
             return None;
         }
         self.seen.insert(rel.to_path_buf());
+        self.dependencies.insert(rel.to_path_buf());
         match fs::symlink_metadata(self.root.join(rel)) {
             Ok(m) => Some(m),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
@@ -399,6 +419,7 @@ impl Scan {
         }
     }
     fn children(&mut self, rel: &Path) -> Result<Vec<PathBuf>, String> {
+        self.dependencies.insert(rel.to_path_buf());
         let iter = fs::read_dir(self.root.join(rel)).map_err(|e| e.to_string())?;
         let mut paths = Vec::new();
         for item in iter {
@@ -414,7 +435,13 @@ impl Scan {
         paths.sort();
         Ok(paths)
     }
-    pub fn run(mut self, context: bool) -> Result<Report, (u8, String)> {
+    pub fn run(self, context: bool) -> Result<Report, (u8, String)> {
+        self.run_tracked(context).map(|(report, _)| report)
+    }
+    pub fn run_tracked(
+        mut self,
+        context: bool,
+    ) -> Result<(Report, BTreeSet<PathBuf>), (u8, String)> {
         let children = self
             .children(Path::new(""))
             .map_err(|e| (3, format!("cannot read root: {e}")))?;
@@ -468,21 +495,21 @@ impl Scan {
         self.report
             .warnings
             .sort_by(|a, b| (&a.code, &a.path, &a.message).cmp(&(&b.code, &b.path, &b.message)));
-        Ok(self.report)
+        Ok((self.report, self.dependencies))
     }
     fn descriptions(&mut self) {
         if !self
             .report
             .entries
             .iter()
-            .any(|entry| entry.name == ".auls.toml" && entry.kind == "file")
+            .any(|entry| entry.name == ".au.toml" && entry.kind == "file")
         {
             return;
         }
         const MAX_BYTES: u64 = 65_536;
         let source = (|| {
             let mut bytes = Vec::new();
-            fs::File::open(self.root.join(".auls.toml"))?
+            fs::File::open(self.root.join(".au.toml"))?
                 .take(MAX_BYTES + 1)
                 .read_to_end(&mut bytes)?;
             Ok::<_, std::io::Error>(bytes)
@@ -492,8 +519,8 @@ impl Scan {
             Ok(_) => {
                 self.warn(
                     "invalid_descriptions",
-                    ".auls.toml exceeds the 64 KiB read limit",
-                    Some(".auls.toml".into()),
+                    ".au.toml exceeds the 64 KiB read limit",
+                    Some(".au.toml".into()),
                 );
                 return;
             }
@@ -501,7 +528,7 @@ impl Scan {
                 self.warn(
                     "unreadable_child",
                     error.to_string(),
-                    Some(".auls.toml".into()),
+                    Some(".au.toml".into()),
                 );
                 return;
             }
@@ -509,8 +536,8 @@ impl Scan {
         let Ok(source) = String::from_utf8(bytes) else {
             self.warn(
                 "invalid_descriptions",
-                ".auls.toml is not UTF-8",
-                Some(".auls.toml".into()),
+                ".au.toml is not UTF-8",
+                Some(".au.toml".into()),
             );
             return;
         };
@@ -521,17 +548,19 @@ impl Scan {
         let Ok(document) = source.parse::<toml::Table>() else {
             self.warn(
                 "invalid_descriptions",
-                ".auls.toml is not valid TOML",
-                Some(".auls.toml".into()),
+                ".au.toml is not valid TOML",
+                Some(".au.toml".into()),
             );
             return;
         };
-        let Some(descriptions) = document.get("descriptions").and_then(toml::Value::as_table)
-        else {
+        let Some(section) = document.get("descriptions") else {
+            return;
+        };
+        let Some(descriptions) = section.as_table() else {
             self.warn(
                 "invalid_descriptions",
-                ".auls.toml needs a [descriptions] table",
-                Some(".auls.toml".into()),
+                ".au.toml [descriptions] must be a table",
+                Some(".au.toml".into()),
             );
             return;
         };
@@ -544,7 +573,7 @@ impl Scan {
                 self.warn(
                     "invalid_descriptions",
                     format!("description for {name:?} must be a single line of 1–240 characters"),
-                    Some(".auls.toml".into()),
+                    Some(".au.toml".into()),
                 );
                 continue;
             };
