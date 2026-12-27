@@ -17,7 +17,7 @@ pub fn complete(value: bool, enabled: bool) -> String {
     }
 }
 
-pub fn description(value: &str, enabled: bool) -> String {
+pub fn muted(value: &str, enabled: bool) -> String {
     if enabled {
         format!("\x1b[90m{value}\x1b[0m")
     } else {

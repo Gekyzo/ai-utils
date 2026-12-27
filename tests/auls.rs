@@ -137,6 +137,9 @@ fn invalid_descriptions_are_partial_and_do_not_hide_entries() {
             .iter()
             .any(|w| w.code == "invalid_descriptions")
     );
+    let colored = value::yaml_with_color(&report.to_value(), true);
+    assert!(colored.contains("code: \x1b[90minvalid_descriptions\x1b[0m\n"));
+    assert!(colored.contains("path: \x1b[90m.auls.toml\x1b[0m\n"));
 
     write(dir.path(), ".auls.toml", "[descriptions\n");
     let report = scan(dir.path(), false, 100);
@@ -201,6 +204,9 @@ fn listing_colors_only_directory_and_file_kinds() {
     let colored_yaml = value::yaml_with_color(&report.to_value(), true);
     assert_eq!(colored_yaml.matches("\x1b[94m").count(), 1);
     assert_eq!(colored_yaml.matches("\x1b[92m").count(), 2);
+    assert!(colored_yaml.contains("root: \x1b[90m"));
+    assert!(colored_yaml.contains("warnings: \x1b[90m[]\x1b[0m\n"));
+    assert!(colored_yaml.contains("schema_version: \x1b[90m2\x1b[0m\n"));
     assert!(colored_yaml.contains("complete: \x1b[92mtrue\x1b[0m\n"));
     assert!(colored_yaml.contains("kind: \x1b[94mdirectory\x1b[0m\n"));
     assert!(colored_yaml.contains("kind: \x1b[92mfile\x1b[0m\n"));
@@ -210,6 +216,7 @@ fn listing_colors_only_directory_and_file_kinds() {
         colored_yaml
             .replace("\x1b[94m", "")
             .replace("\x1b[92m", "")
+            .replace("\x1b[90m", "")
             .replace("\x1b[0m", ""),
         plain_yaml
     );
