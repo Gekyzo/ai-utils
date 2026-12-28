@@ -1,3 +1,4 @@
+pub mod agent;
 pub mod cache;
 mod color;
 pub mod value;

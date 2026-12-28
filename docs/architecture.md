@@ -1,6 +1,6 @@
 # Proposed architecture
 
-The current implementation is a standalone Rust `auls` CLI with bounded filesystem inspection, optional Git queries, and a validated local scan cache. It has no daemon, index, language server integration, or agent adapter. The middleware and workspace components below are proposals.
+The current implementation has standalone Rust CLIs for `auls`, `aucat`, `aufind`, and `audiff`. `auls` has bounded filesystem inspection, optional Git queries, and a validated local scan cache. The newer commands use bounded file reads, lexical discovery, and Git diff inspection. There is no daemon, index, language server integration, or agent adapter. The middleware and workspace components below are proposals.
 
 ![Proposed architecture: coding agents use adapters to reach an agent-native system layer, which connects to code intelligence and execution services backed by local indexes and operating system APIs.](diagrams/proposed-architecture.svg)
 
@@ -10,6 +10,9 @@ The current implementation is a standalone Rust `auls` CLI with bounded filesyst
 | `auls` CLI arguments | Clap | Implemented |
 | `auls` manifests and output | TOML crate, local XML/JSON readers and YAML/JSON renderers | Implemented |
 | `auls` scan cache | Versioned files under the user's cache directory; filesystem metadata validation | Implemented |
+| `aucat` source access | Exact UTF-8 ranges and heuristic declaration outline | Implemented |
+| `aufind` project search | Bounded lexical path and text search | Implemented |
+| `audiff` change inspection | Bounded Git diff and declaration line evidence | Implemented |
 | Code parsing | Tree-sitter | Proposed |
 | Code intelligence | LSP | Proposed |
 | Search | Ripgrep / Tantivy | Proposed |

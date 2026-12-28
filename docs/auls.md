@@ -1,6 +1,6 @@
 # `auls` CLI
 
-`auls` is a local directory listing and project summary command. It does not modify the inspected directory, make model or network calls, or need a daemon. By default it writes a validated scan cache under the user's cache directory. The companion [`auinit`](auinit.md) command creates an optional shared configuration file; other au commands in [tools.md](tools.md) remain proposals.
+`auls` is a local directory listing and project summary command. It does not modify the inspected directory, make model or network calls, or need a daemon. By default it writes a validated scan cache under the user's cache directory. The companion [`auinit`](auinit.md) command creates an optional shared configuration file. See [tools.md](tools.md) for the status of other commands.
 
 ## Build and run
 

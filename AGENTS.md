@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository documents au and implements its first utility, `auls`. `README.md` introduces the thesis; `docs/tools.md` describes command concepts; `docs/auls.md` documents the working CLI; `docs/roadmap.md` tracks priorities and command status; `docs/architecture.md` covers planned middleware; `docs/research.md` records evidence and evaluation. Diagrams live in `docs/diagrams/`. `src/main.rs` parses CLI arguments, `src/lib.rs` scans and detects project facts, and `src/value.rs` parses and renders structured data. `schema/auls-v1.schema.json` describes output. `tests/auls.rs` contains fixture tests; `benchmarks/` contains the listing latency benchmark and results. The remaining utilities are proposals.
+This repository documents au and implements `auls`, `aucat`, `aufind`, and `audiff`. `README.md` introduces the thesis; `docs/tools.md` describes command contracts and concepts; the individual CLI guides document working behavior; `docs/roadmap.md` tracks priorities and status; `docs/architecture.md` covers planned middleware; `docs/research.md` records evidence and evaluation. Diagrams live in `docs/diagrams/`. `src/main.rs` handles `auls`, `src/bin/` holds the other CLIs, `src/lib.rs` scans and detects project facts, and `src/value.rs` parses and renders structured data. `schema/auls-v2.schema.json` describes `auls` output. Rust fixture tests live in `tests/`; `benchmarks/` contains scripts and results. The unprioritized utilities and `auexec` are proposals.
 
 ## Development and Validation
 
@@ -18,12 +18,12 @@ Review the documents locally and use these checks before submitting changes:
 
 ```bash
 rg --files                   # List project files
-rg 'auls|aucat|aufind' README.md docs/*.md   # Find references to proposed MVP commands
+rg 'auls|aucat|aufind|audiff' README.md docs/*.md   # Find command references
 git diff --check          # Catch whitespace errors in tracked edits
 git status --short        # Check changed and newly added files
 ```
 
-Commands shown in the documents, such as `au project overview`, are design examples, not working project commands. `auls` is runnable; see `docs/auls.md` for its supported arguments. Do not report proposed commands as tested functionality.
+Commands shown in the documents, such as `au project overview`, are design examples, not working project commands. `auls`, `aucat`, `aufind`, and `audiff` are runnable; see their CLI guides for supported arguments. Do not report proposed commands as tested functionality.
 
 ## Agent File Discovery
 

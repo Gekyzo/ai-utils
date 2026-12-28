@@ -1,15 +1,15 @@
 # Roadmap
 
-`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. **`auls` is the only implemented GNU counterpart.** The companion [`auinit`](auinit.md) command creates the shared `.au.toml` configuration file. The remaining names below are proposals. No delivery dates are set.
+`au` proposes AI-native counterparts to familiar command-line tools. These are new interfaces, not source-code ports or promises of GNU command compatibility. `auls`, `aucat`, `aufind`, and `audiff` are implemented. The companion [`auinit`](auinit.md) command creates the shared `.au.toml` configuration file. No delivery dates are set.
 
 ## GNU command counterparts
 
 | GNU command | AU utility | Priority | Status | Intended capability |
 | --- | --- | --- | --- | --- |
 | `ls` | [`auls`](auls.md) | P0 | Implemented | Local directory listing and evidence-based project summary |
-| `cat` | `aucat` | P0 | Proposed | Selective, structured file reading |
-| `find` | `aufind` | P0 | Proposed | Project-aware discovery |
-| `diff` | `audiff` | P1 | Proposed | Semantic change analysis |
+| `cat` | [`aucat`](aucat.md) | P0 | Implemented | Exact source ranges and heuristic structural outlines |
+| `find` | [`aufind`](aufind.md) | P0 | Implemented | Ranked path and text discovery with explicit evidence |
+| `diff` | [`audiff`](audiff.md) | P1 | Implemented | Git changes and declaration line evidence |
 | `grep` | `augrep` | Unprioritized | Proposed | Symbol and semantic search |
 | `sed` | `aused` | Unprioritized | Proposed | Structure-aware editing |
 | `tail` | `autail` | Unprioritized | Proposed | Log aggregation |
@@ -17,7 +17,7 @@
 | `env` | `auenv` | Unprioritized | Proposed | Safe environment discovery |
 | `make` | `aumake` | Unprioritized | Proposed | Build diagnostics |
 
-This inventory counts AU counterparts to GNU commands, not feature parity with those commands. The first implemented counterpart is `auls`; the other nine rows have no implementation in this repository. See [tools.md](tools.md) for illustrative contracts and [auls.md](auls.md) for actual CLI behavior.
+This inventory counts AU counterparts to GNU commands, not feature parity with those commands. The other six rows remain proposals. See the linked CLI guides for implemented behavior and [tools.md](tools.md) for concepts.
 
 ## Other command and execution concepts
 
@@ -36,17 +36,17 @@ These are tracked separately because they are not GNU command counterparts in th
 ### P0: useful project discovery
 
 1. **`auls` — implemented.** Maintain its bounded listing and project summary, with an optional scan cache outside the inspected directory. Keep its schema, evidence, warnings, and fixture tests aligned with the [CLI guide](auls.md).
-2. **`aucat` — proposed.** Define a selective reading contract that can return exact source ranges and a compact structural outline. Preserve access to the original text so summaries can be checked.
-3. **`aufind` — proposed.** Define project-aware discovery with ranked locations and explicit evidence. Establish how results are validated before adding semantic ranking or optional embeddings.
+2. **`aucat` — implemented.** Return exact source ranges or a compact, heuristic declaration outline. Keep literal source accessible through `--lines`, `--symbol`, and `--raw`.
+3. **`aufind` — implemented.** Rank verified filename, path, and text matches with evidence. Ranking is lexical; semantic ranking and embeddings remain proposals.
 
-The next P0 milestone is a documented, tested `aucat` contract and implementation, followed by `aufind`. Each command should have a runnable CLI, examples from actual output, and focused fixtures before its status changes to implemented.
+The next P0 milestone is evaluation on agent tasks and stronger language-aware parsing and search where the measured results justify it.
 
 ### P1: changes and execution
 
-1. **`audiff` — proposed.** Report source changes and evidence for any impact claims. Compilation and test results must come from actual runs.
+1. **`audiff` — implemented.** Report tracked Git changes and declaration changes with diff line evidence. It does not infer callers or claim build and test results.
 2. **`auexec` — proposed.** Return structured command output, exit status, and bounded execution diagnostics.
 
-P1 depends on stable command contracts and evaluation of the P0 tools. The unprioritized concepts remain ideas, not scheduled work.
+Further P1 work depends on evaluation of the implemented commands. The unprioritized concepts remain ideas, not scheduled work.
 
 ## Longer-term direction
 

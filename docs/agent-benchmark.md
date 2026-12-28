@@ -1,6 +1,6 @@
 # Agent A/B benchmark for `auls`
 
-This benchmark tests whether an agent completes file inspection tasks more efficiently when its directory listing instruction names [`auls`](auls.md) instead of GNU `ls`. It does not claim that `aucat` or `aufind` exist. The reading tasks deliberately give both arms the same ordinary shell commands; they are controls for effects outside directory listing.
+This benchmark tests whether an agent completes file inspection tasks more efficiently when its directory listing instruction names [`auls`](auls.md) instead of GNU `ls`. The implemented `aucat` and `aufind` commands are outside this comparison. The reading tasks deliberately give both arms the same ordinary shell commands; they are controls for effects outside directory listing.
 
 The runner is [`benchmarks/agent_ab.py`](../benchmarks/agent_ab.py). It generates eight deterministic fixtures in four families, gives every trial a fresh copy, randomizes arm order with a fixed seed, checks exact answers, stores raw JSONL, and prints grouped summaries. It does not bundle a model provider or fabricate token counts. Supply an adapter for the model and shell tool you want to test.
 
@@ -92,7 +92,7 @@ python benchmarks/agent_ab.py report \
   > benchmarks/results/agent_ab-gpt-6-sol-summary.csv
 ```
 
-This command runs 80 agent trials: eight tasks, two arms, five repetitions. Start with `--repetitions 3` if you want to check API access and cost before a full run. GPT-6 Sol uses `gpt-6-sol` as its API model ID. The adapter fixes reasoning effort at `medium`; omit `--temperature` because GPT-6 reasoning requests do not support it. If the API key lacks access to that model, the JSONL records adapter errors; inspect them before trusting the summary. No real model results are included in this repository yet.
+This command runs 80 agent trials: eight tasks, two arms, five repetitions. Start with `--repetitions 3` if you want to check API access and cost before a full run. GPT-6 Sol uses `gpt-6-sol` as its API model ID. The adapter fixes reasoning effort at `medium`; omit `--temperature` because GPT-6 reasoning requests do not support it. If the API key lacks access to that model, the JSONL records adapter errors; inspect them before trusting the summary. No valid model comparison results are included in this repository yet.
 
 ## Run with Gemini
 
@@ -128,4 +128,4 @@ Count session discovery cost in total tokens. Inspect help calls on the first to
 
 The optional ablations change one listing behavior at a time: `auls_text` changes output format, `auls_low_budget` lowers the path budget, and `auls_project` adds a project summary instruction. They do **not** isolate default filtering or flag complexity; those need a future implementation switch or a separate, controlled interface. Do not interpret these ablations as complete attribution of any improvement.
 
-No agent trial results are checked in yet. The existing [command latency benchmark](auls.md#listing-latency-benchmark) measures subprocess time on a different fixture and does not establish agent benefit.
+The checked-in Gemini JSONL attempts contain adapter errors and no valid trials. They do not establish an agent-task result. The [command latency benchmarks](command-benchmarks.md) measure subprocess time on a different fixture and do not establish agent benefit.

@@ -15,7 +15,7 @@ These are starting points for evaluating agent-facing interfaces; they are not e
 
 ## Evidence in this repository
 
-`auls` has [fixture tests](../tests/auls.rs) for listings, project facts, partial results, Git state, symlinks, and output formats, plus [cache tests](../tests/cache.rs). The [listing latency benchmark](auls.md#listing-latency-benchmark) compares uncached plain `auls` text output with two GNU `ls` invocations on one warm-cache fixture; its [raw samples](../benchmarks/results/ls_vs_auls.csv) are checked in. A separate [cache benchmark](../benchmarks/cache.py) compares uncached scans, cache hits, and first fills. These are command latency measurements, not agent-task evaluations.
+`auls` has [fixture tests](../tests/auls.rs) for listings, project facts, partial results, Git state, symlinks, and output formats, plus [cache tests](../tests/cache.rs). The newer commands have [source, search, and Git diff fixtures](../tests/agent_commands.rs). The [listing latency benchmark](auls.md#listing-latency-benchmark) compares uncached plain `auls` text output with two GNU `ls` invocations on one warm-cache fixture; its [raw samples](../benchmarks/results/ls_vs_auls.csv) are checked in. A separate [cache benchmark](../benchmarks/cache.py) compares uncached scans, cache hits, and first fills. The [command latency benchmark](command-benchmarks.md) measures `aucat`, `aufind`, and `audiff` on a fixed fixture and includes [raw samples](../benchmarks/results/agent_commands.csv). These are command latency measurements, not agent-task evaluations.
 
 ## Illustrative token model
 Traditional output = calls × average output tokens. Optimized output = traditional output × (1 − reduction fraction). Example: 40 calls × 2,500 tokens = 100,000 tokens; a hypothetical 75% reduction yields 25,000 tokens (4× output efficiency). Not a measured result; excludes reasoning, caching, repeated context and changes in call frequency.
@@ -33,4 +33,4 @@ Measure task success, total input/output tokens, tool calls, execution time, inf
 
 ## Limitations
 
-No agent traces or agent-task benchmark results are included. `auls` is the only implemented GNU counterpart; `auinit` creates its optional description file. The other utilities and persistent workspace remain proposals. Excessive compression may harm correctness. The token model above is hypothetical. See the [roadmap](roadmap.md) for priorities and command status.
+No valid agent-task benchmark results are included. The checked-in Gemini attempt logs contain adapter errors, not successful trials. `auls`, `aucat`, `aufind`, and `audiff` have fixture tests and command latency measurements; `auinit` creates an optional description file. The other utilities and persistent workspace remain proposals. Excessive compression may harm correctness. The token model above is hypothetical. See the [roadmap](roadmap.md) for priorities and command status.
