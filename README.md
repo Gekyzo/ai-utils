@@ -24,3 +24,4 @@ CLI, GUI, API and Agent-Computer Interface (ACI) are complementary abstractions.
 - [roadmap.md](docs/roadmap.md): command inventory, implementation status and priorities
 - [architecture.md](docs/architecture.md): middleware, persistent workspace and technology choices
 - [research.md](docs/research.md): evidence, benchmark design and limitations
+- [agent-benchmark.md](docs/agent-benchmark.md): runnable agent A/B protocol for GNU `ls` and `auls`

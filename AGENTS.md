@@ -25,6 +25,10 @@ git status --short        # Check changed and newly added files
 
 Commands shown in the documents, such as `au project overview`, are design examples, not working project commands. `auls` is runnable; see `docs/auls.md` for its supported arguments. Do not report proposed commands as tested functionality.
 
+## Agent File Discovery
+
+Use `auls PATH --format json` when listing a directory for project exploration, instead of `ls`. Start with `auls . --context project --format json` when project facts would help, then use plain `auls` to see the immediate children of a directory. Project mode does not include the plain listing. If `auls` is not installed, run `cargo run --quiet --bin auls -- PATH --format json` from the repository root. Check `complete`, `truncated`, and `warnings` before relying on a result. Use `rg --files` for recursive file discovery and `git status` for working-tree details; these have different purposes from a directory listing. See [the agent setup guide](docs/auls.md#agent-setup-and-output-use) for details.
+
 ## Writing Style & Naming Conventions
 
 Use descriptive Markdown headings, short paragraphs, fenced code blocks with language labels, and relative links for repository files. Keep command names and terminology consistent across documents: for example, use `auls`, `aucat`, and `aufind` for the P0 utilities. Distinguish proposals, illustrative output, and measured results explicitly. Preserve the existing lowercase document filenames; use names that describe the subject for new documents.

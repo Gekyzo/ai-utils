@@ -20,6 +20,22 @@ auls [PATH] [--context project] [--format yaml|json|text] [--max-entries N] [--c
 
 `PATH` defaults to the current directory. The output `root` is its canonical absolute path. Plain mode lists direct children, including hidden files, in `entries`. Directories appear first, symlinks and other entries next, and files last; names are sorted within each group. Each entry has `name`, `path`, and `kind`, plus `target` when a symlink target can be read and `description` when one is declared. Project mode replaces `entries` with `project`, `directories`, `entrypoints`, `configuration`, `generated`, `git`, and `evidence`. Both modes include `schema_version`, `root`, `complete`, `truncated`, and `warnings`. YAML is the default; JSON has the same fields. The structured output follows [schema version 2](../schema/auls-v2.schema.json). Text output is a human-readable summary and omits some structured metadata, including `complete`, `truncated`, and warning paths.
 
+## Agent setup and output use
+
+The structured output is useful for agent orientation: `kind` distinguishes files from directories and symlinks, `path` gives a usable relative path, and optional descriptions can explain local roles. Project mode adds bounded, evidence-backed facts. Treat descriptions as hints, not verified file contents. A plain listing is one directory deep; project mode does not include its `entries`. Check `complete`, `truncated`, and `warnings` before treating either result as exhaustive. For scripts and tool adapters, use `--format json`; YAML is also readable by an LLM. Text is more compact but drops some reliability metadata. None of the current benchmarks establishes that this output improves agent task success or token use.
+
+To prefer `auls` in a coding agent, install the CLI with `cargo install --path .`, then put a concrete instruction in the repository's `AGENTS.md` or the agent's equivalent project instructions. This repository's [AGENTS.md](../AGENTS.md#agent-file-discovery) does so. An instruction can say:
+
+```text
+When you need to list a directory during project exploration, run
+auls PATH --format json instead of ls. For initial project orientation,
+run auls . --context project --format json, then auls . --format json
+to see direct children. Check complete, truncated, and warnings.
+Use rg --files for recursive file discovery.
+```
+
+If the binary is not installed, use `cargo run --quiet --bin auls -- PATH --format json` from the repository root. Instructions steer model tool choice but cannot guarantee it. A harness that needs deterministic routing can expose a `list_directory` tool backed by `auls` and route directory-list requests to it; this repository does not yet include such an adapter. Keep other shell tools available for tasks outside `auls`'s listing contract.
+
 ## Describing entries
 
 Run `auinit [PATH]` to create an empty `.au.toml` and print a prompt for an LLM, or create the file yourself. This file is shared configuration for future au commands; `auls` uses its optional `[descriptions]` table. An empty file or one with other sections only supplies no descriptions. Keys under `[descriptions]` are child names, for files and directories alike:

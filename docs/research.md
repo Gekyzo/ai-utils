@@ -21,7 +21,9 @@ These are starting points for evaluating agent-facing interfaces; they are not e
 Traditional output = calls × average output tokens. Optimized output = traditional output × (1 − reduction fraction). Example: 40 calls × 2,500 tokens = 100,000 tokens; a hypothetical 75% reduction yields 25,000 tokens (4× output efficiency). Not a measured result; excludes reasoning, caching, repeated context and changes in call frequency.
 
 ## Experiment
-Use Windows + WSL and realistic Java/Spring repositories. Compare the same model, task definitions, repository snapshots and permissions across:
+The runnable [agent A/B benchmark](agent-benchmark.md) compares GNU `ls` and implemented `auls` on paired synthetic file inspection tasks. It records exact answer success, full-session model tokens, command traces, and descriptive intervals, and supports listing output and budget ablations. It needs an external model adapter; no agent trial results are checked in.
+
+For a later, more realistic study, use Windows + WSL and realistic Java/Spring repositories. Compare the same model, task definitions, repository snapshots and permissions across:
 
 1. Standard agent tools (control).
 2. AI-native utilities via CLI or MCP.
